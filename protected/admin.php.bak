@@ -1,0 +1,136 @@
+<?php
+    include '../config.php';
+
+
+    if(isset($_POST['delete'])){
+        $idsToDelete = $_POST['ids'];
+        if(!empty($idsToDelete)){
+            $ids = implode(',', array_map('intval', $idsToDelete));
+            $conn->query("DELETE FROM test_configs WHERE id IN ($ids)");
+        }
+    }
+
+
+    // $rowsPerPage = 5;
+    // $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+    // $offset = ($page - 1) * $rowsPerPage;
+
+    // $result = $conn->query('SELECT COUNT(*) as total FROM configs');
+    // $totalRows = $result->fetch_assoc()['total'];
+    // $totalPages=ceil($totalRows / $rowsPerPage);
+
+
+    $sql = "SELECT * FROM test_configs;";
+    $result = $conn->query($sql);
+?>
+
+
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Таблица с пагинацией на Bootstrap</title>
+    <!-- Подключение Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Подключение DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.10.21/css/jquery.dataTables.min.css" rel="stylesheet">
+    <style>
+        .container {
+            margin-top: 20px;
+        }
+        .pagination{
+            justify-content: center;
+            
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-5">
+    <!-- <h2>Пример таблицы с пагинацией</h2> -->
+    <form method="post" action="">
+    <table id="example" class="table table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Название</th>
+                <!-- <th>Комментарий</th> -->
+                <th>Дата добавления</th>
+                <th><input type="checkbox" id="selectAll"></th>
+            </tr>
+        </thead>
+        <tbody>
+        <?php if ($result->num_rows > 0): ?>
+                    <?php while($row = $result->fetch_assoc()): ?>
+                        <tr>
+                            <td><?php echo $row['id']; ?></td>
+                            <td><?php echo $row['name']; ?></td>
+                            <td><?php echo $row['date']; ?></td>
+                            <td><input type="checkbox" name="ids[]" value="<?php echo $row['id']; ?>"></td>
+                        </tr>
+                    <?php endwhile; ?>
+                <?php else: ?>
+                    <tr>
+                        <td colspan="4">Нет данных</td>
+                    </tr>
+                <?php endif; ?>
+        </tbody>
+    </table>
+   <button type="submit" name="delete" class="btn btn-danger">Удалить выбранные</button>
+   </form> 
+   <!-- <nav>
+        <ul class="pagination">
+            <li class="page-item <?php if($page <= 1){ echo 'disabled'; } ?>">
+                <a class="page-link" href="<?php if($page <= 1){ echo '#'; } else { echo "?page=".($page - 1); } ?>">«</a>
+            </li>
+            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+                <li class="page-item <?php if($i == $page) echo 'active'; ?>">
+                    <a class="page-link" href="?page=<?php echo $i; ?>"><?php echo $i; ?></a>
+                </li>
+            <?php endfor; ?>
+            <li class="page-item <?php if($page >= $totalPages){ echo 'disabled'; } ?>">
+                <a class="page-link" href="<?php if($page >= $totalPages){ echo '#'; } else { echo "?page=".($page + 1); } ?>">»</a>
+            </li>
+        </ul>
+    </nav> -->
+</div>
+
+
+
+<!-- Подключение jQuery -->
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<!-- Подключение DataTables JS -->
+<script src="https://cdn.datatables.net/1.10.21/js/jquery.dataTables.min.js"></script>
+<!-- Подключение Bootstrap JS -->
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<script>
+
+// const change_settings_form = document.getElementById("change_settings_form");
+// const open_form_button = document.getElementById("image_1");
+// open_form_button.addEventListener('click', function() {
+//     if (change_settings_form.style.display === 'none') {
+//             change_settings_form.style.display = 'block'; // Показываем форму
+//         } else {
+//             change_settings_form.style.display = 'none'; // Скрываем форму
+//         }
+// });
+
+
+    $(document).ready(function() {
+        $('#example').DataTable(); // Инициализация DataTables
+    });
+
+    document.getElementById('selectAll').onclick = function() {
+        const checkboxes = document.querySelectorAll('input[name="ids[]"]');
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+    };
+
+</script>
+
+</body>
+</html>
